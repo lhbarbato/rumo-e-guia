@@ -1,0 +1,6 @@
+{
+  "name": "Rumo & Guia",
+  "description": "Organize lugares que você quer conhecer no Brasil e no mundo com Google Maps e planeje guias de viagem completos com cálculo automático de rotas e transporte.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

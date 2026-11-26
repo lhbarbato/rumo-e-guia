@@ -1,0 +1,315 @@
+{
+  "entities": {
+    "SavedPlace": {
+      "title": "SavedPlace",
+      "description": "A place the couple wants to visit, anchored to a Google Maps Place ID, coordinates, opening hours, and ticket pricing.",
+      "type": "object",
+      "properties": {
+        "workspaceId": {
+          "type": "string",
+          "description": "Shared workspace identifier",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "scope": {
+          "type": "string",
+          "enum": ["national", "international"]
+        },
+        "continent": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "country": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "countryCode": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 10
+        },
+        "brazilRegion": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "stateCode": {
+          "type": "string",
+          "maxLength": 10
+        },
+        "stateName": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "city": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "address": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 400
+        },
+        "googlePlaceId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "lat": { "type": "number" },
+        "lng": { "type": "number" },
+        "category": {
+          "type": "string",
+          "enum": ["restaurant", "museum", "attraction", "cafe", "park", "shopping", "nightlife", "other"]
+        },
+        "priority": {
+          "type": "string",
+          "enum": ["dream", "high", "medium"]
+        },
+        "reason": {
+          "type": "string",
+          "maxLength": 1200
+        },
+        "rating": { "type": "number" },
+        "userRatingCount": { "type": "number" },
+        "googleMapsURI": { "type": "string", "maxLength": 500 },
+        "websiteURI": { "type": "string", "maxLength": 500 },
+        "ticketUrl": { "type": "string", "maxLength": 500 },
+        "isFree": { "type": "boolean" },
+        "priceLevel": { "type": "string", "maxLength": 40 },
+        "priceSummary": { "type": "string", "maxLength": 200 },
+        "openingHours": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "workspaceId",
+        "scope",
+        "continent",
+        "country",
+        "countryCode",
+        "city",
+        "name",
+        "address",
+        "googlePlaceId",
+        "lat",
+        "lng",
+        "category",
+        "priority",
+        "reason",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Trip": {
+      "title": "Trip",
+      "description": "A multi-day travel itinerary guide planned in the shared workspace.",
+      "type": "object",
+      "properties": {
+        "workspaceId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "scope": { "type": "string", "enum": ["national", "international"] },
+        "continent": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "country": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "countryCode": { "type": "string", "minLength": 2, "maxLength": 10 },
+        "stateCode": { "type": "string", "maxLength": 10 },
+        "city": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "startDate": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "endDate": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "notes": { "type": "string", "maxLength": 1000 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "workspaceId",
+        "title",
+        "scope",
+        "continent",
+        "country",
+        "countryCode",
+        "city",
+        "startDate",
+        "endDate",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "TripStop": {
+      "title": "TripStop",
+      "description": "A scheduled stop within a trip day and period (morning, afternoon, night).",
+      "type": "object",
+      "properties": {
+        "workspaceId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "tripId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "date": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "period": { "type": "string", "enum": ["morning", "afternoon", "night"] },
+        "arrivalTime": { "type": "string", "maxLength": 5 },
+        "departureTime": { "type": "string", "maxLength": 5 },
+        "savedPlaceId": { "type": "string", "maxLength": 128 },
+        "googlePlaceId": { "type": "string", "minLength": 1, "maxLength": 256 },
+        "name": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "address": { "type": "string", "minLength": 1, "maxLength": 400 },
+        "lat": { "type": "number" },
+        "lng": { "type": "number" },
+        "category": {
+          "type": "string",
+          "enum": ["restaurant", "museum", "attraction", "cafe", "park", "shopping", "nightlife", "other"]
+        },
+        "notes": { "type": "string", "maxLength": 600 },
+        "openingHours": { "type": "array", "items": { "type": "string" } },
+        "websiteURI": { "type": "string", "maxLength": 500 },
+        "ticketUrl": { "type": "string", "maxLength": 500 },
+        "isFree": { "type": "boolean" },
+        "priceSummary": { "type": "string", "maxLength": 200 },
+        "order": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "workspaceId",
+        "tripId",
+        "date",
+        "period",
+        "googlePlaceId",
+        "name",
+        "address",
+        "lat",
+        "lng",
+        "category",
+        "order",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "TripHotel": {
+      "title": "TripHotel",
+      "description": "Lodging/hotel check-in and check-out schedule for a trip.",
+      "type": "object",
+      "properties": {
+        "workspaceId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "tripId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "name": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "address": { "type": "string", "minLength": 1, "maxLength": 400 },
+        "googlePlaceId": { "type": "string", "maxLength": 256 },
+        "lat": { "type": "number" },
+        "lng": { "type": "number" },
+        "checkInDate": { "type": "string", "minLength": 10, "maxLength": 10 },
+        "checkInTime": { "type": "string", "minLength": 5, "maxLength": 5 },
+        "checkOutDate": { "type": "string", "minLength": 10, "maxLength": 10 },
+        "checkOutTime": { "type": "string", "minLength": 5, "maxLength": 5 },
+        "notes": { "type": "string", "maxLength": 600 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "workspaceId",
+        "tripId",
+        "name",
+        "address",
+        "checkInDate",
+        "checkInTime",
+        "checkOutDate",
+        "checkOutTime",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "TripTransport": {
+      "title": "TripTransport",
+      "description": "Flight, bus, train, or road transport segment for a trip.",
+      "type": "object",
+      "properties": {
+        "workspaceId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "tripId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "mode": { "type": "string", "enum": ["flight", "bus", "train", "car", "ferry", "other"] },
+        "carrier": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "code": { "type": "string", "maxLength": 60 },
+        "origin": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "destination": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "departureDate": { "type": "string", "minLength": 10, "maxLength": 10 },
+        "departureTime": { "type": "string", "minLength": 5, "maxLength": 5 },
+        "arrivalDate": { "type": "string", "minLength": 10, "maxLength": 10 },
+        "arrivalTime": { "type": "string", "minLength": 5, "maxLength": 5 },
+        "notes": { "type": "string", "maxLength": 600 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "workspaceId",
+        "tripId",
+        "mode",
+        "carrier",
+        "origin",
+        "destination",
+        "departureDate",
+        "departureTime",
+        "arrivalDate",
+        "arrivalTime",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/workspaces/{workspaceId}/places/{placeId}": {
+      "schema": { "$ref": "#/entities/SavedPlace" },
+      "description": "Shared bucket-list places synced with Google Maps across devices."
+    },
+    "/workspaces/{workspaceId}/trips/{tripId}": {
+      "schema": { "$ref": "#/entities/Trip" },
+      "description": "Shared planned travel guides and itineraries across devices."
+    },
+    "/workspaces/{workspaceId}/trips/{tripId}/stops/{stopId}": {
+      "schema": { "$ref": "#/entities/TripStop" },
+      "description": "Scheduled itinerary stops inside a specific shared trip."
+    },
+    "/workspaces/{workspaceId}/trips/{tripId}/hotels/{hotelId}": {
+      "schema": { "$ref": "#/entities/TripHotel" },
+      "description": "Hotels and lodging schedules inside a specific shared trip."
+    },
+    "/workspaces/{workspaceId}/trips/{tripId}/transports/{transportId}": {
+      "schema": { "$ref": "#/entities/TripTransport" },
+      "description": "Flights, buses, trains, and other travel segments inside a specific shared trip."
+    }
+  }
+}

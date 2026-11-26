@@ -1,0 +1,338 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    // Single shared workspace dedicated to this app link (no Google login required)
+    function isSharedWorkspace(workspaceId) {
+      return workspaceId == 'casal_rumo_guia';
+    }
+
+    function isValidCategory(val) {
+      return val in ['restaurant', 'museum', 'attraction', 'cafe', 'park', 'shopping', 'nightlife', 'other'];
+    }
+
+    function isValidPriority(val) {
+      return val in ['dream', 'high', 'medium'];
+    }
+
+    function isValidScope(val) {
+      return val in ['national', 'international'];
+    }
+
+    function isValidPeriod(val) {
+      return val in ['morning', 'afternoon', 'night'];
+    }
+
+    function isValidTransportMode(val) {
+      return val in ['flight', 'bus', 'train', 'car', 'ferry', 'other'];
+    }
+
+    function isValidDateString(val) {
+      return val is string && val.size() == 10 && val.matches('^\\d{4}-\\d{2}-\\d{2}$');
+    }
+
+    function isValidTimeString(val) {
+      return val is string && val.size() == 5 && val.matches('^\\d{2}:\\d{2}$');
+    }
+
+    function isValidPlace(data, workspaceId) {
+      return data.keys().hasAll([
+          'workspaceId', 'scope', 'continent', 'country', 'countryCode',
+          'city', 'name', 'address', 'googlePlaceId', 'lat', 'lng',
+          'category', 'priority', 'reason', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'workspaceId', 'scope', 'continent', 'country', 'countryCode',
+          'brazilRegion', 'stateCode', 'stateName', 'city', 'name',
+          'address', 'googlePlaceId', 'lat', 'lng', 'category',
+          'priority', 'reason', 'rating', 'userRatingCount',
+          'googleMapsURI', 'websiteURI', 'ticketUrl', 'isFree',
+          'priceLevel', 'priceSummary', 'openingHours',
+          'createdAt', 'updatedAt'
+        ])
+        && data.workspaceId == workspaceId
+        && isValidId(data.workspaceId)
+        && isValidScope(data.scope)
+        && data.continent is string && data.continent.size() >= 1 && data.continent.size() <= 80
+        && data.country is string && data.country.size() >= 1 && data.country.size() <= 100
+        && data.countryCode is string && data.countryCode.size() >= 2 && data.countryCode.size() <= 10
+        && (!data.keys().hasAny(['brazilRegion']) || (data.brazilRegion is string && data.brazilRegion.size() <= 60))
+        && (!data.keys().hasAny(['stateCode']) || (data.stateCode is string && data.stateCode.size() <= 10))
+        && (!data.keys().hasAny(['stateName']) || (data.stateName is string && data.stateName.size() <= 80))
+        && data.city is string && data.city.size() >= 1 && data.city.size() <= 120
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 200
+        && data.address is string && data.address.size() >= 1 && data.address.size() <= 400
+        && data.googlePlaceId is string && data.googlePlaceId.size() >= 1 && data.googlePlaceId.size() <= 256
+        && data.lat is number && data.lat >= -90 && data.lat <= 90
+        && data.lng is number && data.lng >= -180 && data.lng <= 180
+        && isValidCategory(data.category)
+        && isValidPriority(data.priority)
+        && data.reason is string && data.reason.size() <= 1200
+        && (!data.keys().hasAny(['rating']) || (data.rating is number && data.rating >= 0 && data.rating <= 5))
+        && (!data.keys().hasAny(['userRatingCount']) || (data.userRatingCount is number && data.userRatingCount >= 0))
+        && (!data.keys().hasAny(['googleMapsURI']) || (data.googleMapsURI is string && data.googleMapsURI.size() <= 500))
+        && (!data.keys().hasAny(['websiteURI']) || (data.websiteURI is string && data.websiteURI.size() <= 500))
+        && (!data.keys().hasAny(['ticketUrl']) || (data.ticketUrl is string && data.ticketUrl.size() <= 500))
+        && (!data.keys().hasAny(['isFree']) || data.isFree is bool)
+        && (!data.keys().hasAny(['priceLevel']) || (data.priceLevel is string && data.priceLevel.size() <= 40))
+        && (!data.keys().hasAny(['priceSummary']) || (data.priceSummary is string && data.priceSummary.size() <= 200))
+        && (!data.keys().hasAny(['openingHours']) || (data.openingHours is list && data.openingHours.size() <= 7))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidTrip(data, workspaceId) {
+      return data.keys().hasAll([
+          'workspaceId', 'title', 'scope', 'continent', 'country', 'countryCode',
+          'city', 'startDate', 'endDate', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'workspaceId', 'title', 'scope', 'continent', 'country', 'countryCode',
+          'stateCode', 'city', 'startDate', 'endDate', 'notes', 'createdAt', 'updatedAt'
+        ])
+        && data.workspaceId == workspaceId
+        && isValidId(data.workspaceId)
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 160
+        && isValidScope(data.scope)
+        && data.continent is string && data.continent.size() >= 1 && data.continent.size() <= 80
+        && data.country is string && data.country.size() >= 1 && data.country.size() <= 100
+        && data.countryCode is string && data.countryCode.size() >= 2 && data.countryCode.size() <= 10
+        && (!data.keys().hasAny(['stateCode']) || (data.stateCode is string && data.stateCode.size() <= 10))
+        && data.city is string && data.city.size() >= 1 && data.city.size() <= 120
+        && isValidDateString(data.startDate)
+        && isValidDateString(data.endDate)
+        && (!data.keys().hasAny(['notes']) || (data.notes is string && data.notes.size() <= 1000))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidStop(data, workspaceId, tripId) {
+      return data.keys().hasAll([
+          'workspaceId', 'tripId', 'date', 'period',
+          'googlePlaceId', 'name', 'address', 'lat', 'lng', 'category', 'order',
+          'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'workspaceId', 'tripId', 'date', 'period', 'arrivalTime', 'departureTime',
+          'savedPlaceId', 'googlePlaceId', 'name', 'address', 'lat', 'lng',
+          'category', 'notes', 'openingHours', 'websiteURI', 'ticketUrl',
+          'isFree', 'priceSummary', 'order', 'createdAt', 'updatedAt'
+        ])
+        && data.workspaceId == workspaceId
+        && data.tripId == tripId
+        && isValidId(data.workspaceId)
+        && isValidId(data.tripId)
+        && isValidDateString(data.date)
+        && isValidPeriod(data.period)
+        && (!data.keys().hasAny(['arrivalTime']) || isValidTimeString(data.arrivalTime))
+        && (!data.keys().hasAny(['departureTime']) || isValidTimeString(data.departureTime))
+        && (!data.keys().hasAny(['savedPlaceId']) || (data.savedPlaceId is string && data.savedPlaceId.size() <= 128))
+        && data.googlePlaceId is string && data.googlePlaceId.size() >= 1 && data.googlePlaceId.size() <= 256
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 200
+        && data.address is string && data.address.size() >= 1 && data.address.size() <= 400
+        && data.lat is number && data.lat >= -90 && data.lat <= 90
+        && data.lng is number && data.lng >= -180 && data.lng <= 180
+        && isValidCategory(data.category)
+        && (!data.keys().hasAny(['notes']) || (data.notes is string && data.notes.size() <= 600))
+        && (!data.keys().hasAny(['openingHours']) || (data.openingHours is list && data.openingHours.size() <= 7))
+        && (!data.keys().hasAny(['websiteURI']) || (data.websiteURI is string && data.websiteURI.size() <= 500))
+        && (!data.keys().hasAny(['ticketUrl']) || (data.ticketUrl is string && data.ticketUrl.size() <= 500))
+        && (!data.keys().hasAny(['isFree']) || data.isFree is bool)
+        && (!data.keys().hasAny(['priceSummary']) || (data.priceSummary is string && data.priceSummary.size() <= 200))
+        && data.order is number && data.order >= 0 && data.order <= 500
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidHotel(data, workspaceId, tripId) {
+      return data.keys().hasAll([
+          'workspaceId', 'tripId', 'name', 'address',
+          'checkInDate', 'checkInTime', 'checkOutDate', 'checkOutTime',
+          'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'workspaceId', 'tripId', 'name', 'address', 'googlePlaceId', 'lat', 'lng',
+          'checkInDate', 'checkInTime', 'checkOutDate', 'checkOutTime',
+          'notes', 'createdAt', 'updatedAt'
+        ])
+        && data.workspaceId == workspaceId
+        && data.tripId == tripId
+        && isValidId(data.workspaceId)
+        && isValidId(data.tripId)
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 200
+        && data.address is string && data.address.size() >= 1 && data.address.size() <= 400
+        && (!data.keys().hasAny(['googlePlaceId']) || (data.googlePlaceId is string && data.googlePlaceId.size() <= 256))
+        && (!data.keys().hasAny(['lat']) || (data.lat is number && data.lat >= -90 && data.lat <= 90))
+        && (!data.keys().hasAny(['lng']) || (data.lng is number && data.lng >= -180 && data.lng <= 180))
+        && isValidDateString(data.checkInDate)
+        && isValidTimeString(data.checkInTime)
+        && isValidDateString(data.checkOutDate)
+        && isValidTimeString(data.checkOutTime)
+        && (!data.keys().hasAny(['notes']) || (data.notes is string && data.notes.size() <= 600))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidTransport(data, workspaceId, tripId) {
+      return data.keys().hasAll([
+          'workspaceId', 'tripId', 'mode', 'carrier', 'origin', 'destination',
+          'departureDate', 'departureTime', 'arrivalDate', 'arrivalTime',
+          'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'workspaceId', 'tripId', 'mode', 'carrier', 'code', 'origin', 'destination',
+          'departureDate', 'departureTime', 'arrivalDate', 'arrivalTime',
+          'notes', 'createdAt', 'updatedAt'
+        ])
+        && data.workspaceId == workspaceId
+        && data.tripId == tripId
+        && isValidId(data.workspaceId)
+        && isValidId(data.tripId)
+        && isValidTransportMode(data.mode)
+        && data.carrier is string && data.carrier.size() >= 1 && data.carrier.size() <= 140
+        && (!data.keys().hasAny(['code']) || (data.code is string && data.code.size() <= 60))
+        && data.origin is string && data.origin.size() >= 1 && data.origin.size() <= 160
+        && data.destination is string && data.destination.size() >= 1 && data.destination.size() <= 160
+        && isValidDateString(data.departureDate)
+        && isValidTimeString(data.departureTime)
+        && isValidDateString(data.arrivalDate)
+        && isValidTimeString(data.arrivalTime)
+        && (!data.keys().hasAny(['notes']) || (data.notes is string && data.notes.size() <= 600))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    match /workspaces/{workspaceId}/places/{placeId} {
+      allow get: if isSharedWorkspace(workspaceId) && isValidId(placeId);
+      allow list: if isSharedWorkspace(workspaceId);
+      allow create: if isSharedWorkspace(workspaceId)
+        && isValidId(placeId)
+        && isValidPlace(incoming(), workspaceId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isSharedWorkspace(workspaceId)
+        && isValidId(placeId)
+        && isValidPlace(incoming(), workspaceId)
+        && incoming().workspaceId == existing().workspaceId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'category', 'priority', 'reason', 'updatedAt'
+        ]);
+      allow delete: if isSharedWorkspace(workspaceId) && isValidId(placeId);
+    }
+
+    match /workspaces/{workspaceId}/trips/{tripId} {
+      allow get: if isSharedWorkspace(workspaceId) && isValidId(tripId);
+      allow list: if isSharedWorkspace(workspaceId);
+      allow create: if isSharedWorkspace(workspaceId)
+        && isValidId(tripId)
+        && isValidTrip(incoming(), workspaceId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isSharedWorkspace(workspaceId)
+        && isValidId(tripId)
+        && isValidTrip(incoming(), workspaceId)
+        && incoming().workspaceId == existing().workspaceId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'title', 'startDate', 'endDate', 'notes', 'updatedAt'
+        ]);
+      allow delete: if isSharedWorkspace(workspaceId) && isValidId(tripId);
+
+      match /stops/{stopId} {
+        allow get: if isSharedWorkspace(workspaceId) && isValidId(tripId) && isValidId(stopId);
+        allow list: if isSharedWorkspace(workspaceId) && isValidId(tripId);
+        allow create: if isSharedWorkspace(workspaceId)
+          && isValidId(tripId)
+          && isValidId(stopId)
+          && isValidStop(incoming(), workspaceId, tripId)
+          && exists(/databases/$(database)/documents/workspaces/$(workspaceId)/trips/$(tripId))
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+        allow update: if isSharedWorkspace(workspaceId)
+          && isValidId(tripId)
+          && isValidId(stopId)
+          && isValidStop(incoming(), workspaceId, tripId)
+          && incoming().workspaceId == existing().workspaceId
+          && incoming().tripId == existing().tripId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'date', 'period', 'arrivalTime', 'departureTime', 'notes', 'order',
+            'openingHours', 'websiteURI', 'ticketUrl', 'isFree', 'priceSummary', 'updatedAt'
+          ]);
+        allow delete: if isSharedWorkspace(workspaceId) && isValidId(tripId) && isValidId(stopId);
+      }
+
+      match /hotels/{hotelId} {
+        allow get: if isSharedWorkspace(workspaceId) && isValidId(tripId) && isValidId(hotelId);
+        allow list: if isSharedWorkspace(workspaceId) && isValidId(tripId);
+        allow create: if isSharedWorkspace(workspaceId)
+          && isValidId(tripId)
+          && isValidId(hotelId)
+          && isValidHotel(incoming(), workspaceId, tripId)
+          && exists(/databases/$(database)/documents/workspaces/$(workspaceId)/trips/$(tripId))
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+        allow update: if isSharedWorkspace(workspaceId)
+          && isValidId(tripId)
+          && isValidId(hotelId)
+          && isValidHotel(incoming(), workspaceId, tripId)
+          && incoming().workspaceId == existing().workspaceId
+          && incoming().tripId == existing().tripId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'name', 'address', 'googlePlaceId', 'lat', 'lng',
+            'checkInDate', 'checkInTime', 'checkOutDate', 'checkOutTime',
+            'notes', 'updatedAt'
+          ]);
+        allow delete: if isSharedWorkspace(workspaceId) && isValidId(tripId) && isValidId(hotelId);
+      }
+
+      match /transports/{transportId} {
+        allow get: if isSharedWorkspace(workspaceId) && isValidId(tripId) && isValidId(transportId);
+        allow list: if isSharedWorkspace(workspaceId) && isValidId(tripId);
+        allow create: if isSharedWorkspace(workspaceId)
+          && isValidId(tripId)
+          && isValidId(transportId)
+          && isValidTransport(incoming(), workspaceId, tripId)
+          && exists(/databases/$(database)/documents/workspaces/$(workspaceId)/trips/$(tripId))
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+        allow update: if isSharedWorkspace(workspaceId)
+          && isValidId(tripId)
+          && isValidId(transportId)
+          && isValidTransport(incoming(), workspaceId, tripId)
+          && incoming().workspaceId == existing().workspaceId
+          && incoming().tripId == existing().tripId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'mode', 'carrier', 'code', 'origin', 'destination',
+            'departureDate', 'departureTime', 'arrivalDate', 'arrivalTime',
+            'notes', 'updatedAt'
+          ]);
+        allow delete: if isSharedWorkspace(workspaceId) && isValidId(tripId) && isValidId(transportId);
+      }
+    }
+  }
+}
